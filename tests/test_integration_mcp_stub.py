@@ -3,17 +3,15 @@ from mcp_client import McpClient
 from utilities import AppLogger
 from tests.mcp_stub import start_server
 
-PORT = 9010
-
 
 def test_integration_local_stub():
     received = []
-    # start stub that will accept one request
-    t = start_server(PORT, received)
+    # start stub that will accept one request on an ephemeral port
+    t, port = start_server(0, received)
     logger = AppLogger(lambda m: None)
 
     client = McpClient(logger=logger)
-    client.url = f'http://localhost:{PORT}'
+    client.url = f'http://localhost:{port}'
     client.token = None
 
     client.publish_event('device.provisioned', {'deviceId': 'integration-1'})
