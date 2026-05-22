@@ -18,7 +18,7 @@ class HttpClient:
         body = request_data.get("body", None)
         timeout = request_data.get("timeout", 10)
 
-        url = f"{base_url.rstrip('/')}{path if path.startswith('/') else '/' + path}"
+        url = f"{base_url.rstrip('/')}" + (path if path.startswith('/') else '/' + path)
         self.logger.log(f"Sending HTTP request: {method} {url}")
 
         def do_request() -> None:
@@ -35,6 +35,31 @@ class HttpClient:
                     f"HTTP response: status={response.status_code}, "
                     f"reason={response.reason}, body={preview}"
                 )
+
+                # If this looks like a device provisioning call, publish MCP event asynchronously
+                try:
+                    is_provision = False
+                    if '/provision' in path or 'provision' in (body or {}).get('action', ''):
+                        is_provision = True
+                    if is_provision:
+                        try:
+                            from mcp_client import McpClient
+                            mc = McpClient(self.logger)
+                            device_id = None
+                            if isinstance(body, dict):
+                                device_id = body.get('deviceId') or body.get('id')
+                            event_payload = {
+                                'deviceId': device_id,
+                                'lifecycle': 'provisioned',
+                                'metadata': body or {},
+                            }
+                            mc.publish_event('device.provisioned', event_payload)
+                        except Exception:
+                            # avoid raising from MCP integration; log and continue
+                            self.logger.log('MCP publish scheduling failed (non-fatal)')
+                except Exception:
+                    pass
+
             except Exception as exc:
                 self.logger.log(f"HTTP request error: {exc}")
 
