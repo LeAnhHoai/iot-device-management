@@ -15,9 +15,10 @@ def test_integration_local_stub():
     client.token = None
 
     client.publish_event('device.provisioned', {'deviceId': 'integration-1'})
-    time.sleep(1.0)
+    for _ in range(50):\n        if received:\n            break\n        time.sleep(0.1)
 
     assert len(received) == 1
     data = received[0]
     assert isinstance(data, dict)
     assert data.get('eventType') == 'device.provisioned'
+
