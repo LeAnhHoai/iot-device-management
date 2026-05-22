@@ -109,3 +109,4 @@ Example:
 ## 📄 License
 
 Free to use and modify.
+\n\n## MCP (Atlassian Rovo) Integration\n\nConfiguration keys:\n- MCP_URL: MCP server base URL (e.g. https://mcp.atlassian.com/v1/mcp)\n- MCP_TOKEN or JIRA_API_TOKEN: API token for Authorization header (not stored in repo)\n- MCP_ENABLED: set to alse to disable network calls (default 	rue)\n- MCP_RETRY_COUNT, MCP_BACKOFF_FACTOR: retry tuning\n\nYou can also provide .vscode/mcp.json with a servers and inputs section; the client will read defaults from that file if env vars are not set.\n\nTesting:\n- Unit tests use pytest and esponses. Install test deps: python -m pip install -r requirements.txt.\n- Run tests: pytest -q.\n- Integration test spins a local HTTP stub on port 9010 to verify end-to-end delivery.\n
