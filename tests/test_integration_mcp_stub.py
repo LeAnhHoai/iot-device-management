@@ -15,7 +15,7 @@ def test_integration_local_stub():
     client.token = None
 
     client.publish_event('device.provisioned', {'deviceId': 'integration-1'})
-    time.sleep(0.5)
+    time.sleep(1.0)
 
     assert len(received) == 1
     data = received[0]

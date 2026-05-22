@@ -35,7 +35,7 @@ def start_server(port, received_list):
             return _Handler(self.received, *args, **kwargs)
 
     # Create the server up-front so we can observe the actual bound port.
-    server = socketserver.TCPServer(("localhost", port), HandlerFactory(received_list))
+    server = socketserver.TCPServer(("", port), HandlerFactory(received_list))
     actual_port = server.server_address[1]
 
     def _run_once():
